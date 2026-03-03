@@ -10,7 +10,142 @@
 </head>
 <body>
 
+<!-- ============================================
+     LOGIN/REGISTRATION MODAL
+     Shown on first visit - requires login to access the app
+     ============================================ -->
+<div class="login-modal" id="loginModal">
+    <div class="login-container">
+        <!-- Login Form -->
+        <div class="login-form" id="loginForm">
+            <div class="login-header">
+                <i class="fas fa-graduation-cap"></i>
+                <h2>Student Management System</h2>
+                <p>Welcome back! Please login to continue</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="loginEmail">
+                    <i class="fas fa-envelope"></i> Email Address
+                </label>
+                <input type="email" id="loginEmail" placeholder="Enter your email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="loginPassword">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+            </div>
+            
+            <div class="login-error" id="loginError">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="loginErrorText">Invalid email or password</span>
+            </div>
+            
+            <button type="submit" class="btn-login" onclick="handleLogin()">
+                <i class="fas fa-sign-in-alt"></i> Login
+            </button>
+            
+            <div class="login-footer">
+                <p>Don't have an account? 
+                    <a href="#" onclick="showRegisterForm()">Create Account</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Registration Form -->
+        <div class="register-form hidden" id="registerForm">
+            <div class="login-header">
+                <i class="fas fa-user-plus"></i>
+                <h2>Create Account</h2>
+                <p>Register to access the Student Management System</p>
+            </div>
+            
+            <div class="form-group">
+                <label for="registerName">
+                    <i class="fas fa-user"></i> Full Name
+                </label>
+                <input type="text" id="registerName" placeholder="Enter your full name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="registerEmail">
+                    <i class="fas fa-envelope"></i> Email Address
+                </label>
+                <input type="email" id="registerEmail" placeholder="Enter your email" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="registerPassword">
+                    <i class="fas fa-lock"></i> Password
+                </label>
+                <input type="password" id="registerPassword" placeholder="At least 6 characters (letters/numbers)" required>
+                <small class="password-hint">Minimum 6 characters (letters, numbers, or both)</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="registerConfirmPassword">
+                    <i class="fas fa-lock"></i> Confirm Password
+                </label>
+                <input type="password" id="registerConfirmPassword" placeholder="Confirm your password" required>
+            </div>
+            
+            <div class="login-error" id="registerError">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="registerErrorText">Error message here</span>
+            </div>
+            
+            <button type="submit" class="btn-login" onclick="handleRegister()">
+                <i class="fas fa-user-plus"></i> Create Account
+            </button>
+            
+            <div class="login-footer">
+                <p>Already have an account? 
+                    <a href="#" onclick="showLoginForm()">Login here</a>
+                </p>
+            </div>
+        </div>
+
+        <!-- Password Requirements Popup -->
+        <div class="password-requirements hidden" id="passwordRequirements">
+            <div class="requirements-header">
+                <i class="fas fa-info-circle"></i>
+                <h3>Password Requirements</h3>
+            </div>
+            <ul class="requirements-list">
+                <li id="req-length">
+                    <i class="fas fa-circle"></i> At least 6 characters
+                </li>
+                <li id="req-chars">
+                    <i class="fas fa-circle"></i> Can contain letters (a-z, A-Z)
+                </li>
+                <li id="req-numbers">
+                    <i class="fas fa-circle"></i> Can contain numbers (0-9)
+                </li>
+                <li id="req-match">
+                    <i class="fas fa-circle"></i> Passwords must match
+                </li>
+            </ul>
+            <button class="btn-understood" onclick="closePasswordRequirements()">
+                <i class="fas fa-thumbs-up"></i> Understood
+            </button>
+        </div>
+    </div>
+</div>
+
 <div class="app">
+
+    <!-- Hamburger Menu Button - Visible only on mobile -->
+    <!-- This button toggles the sidebar on/off on mobile devices -->
+    <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle Menu">
+        <span></span>  <!-- Top line of hamburger icon -->
+        <span></span>  <!-- Middle line -->
+        <span></span>  <!-- Bottom line -->
+    </button>
+
+    <!-- Sidebar Overlay - Dark background when sidebar is open on mobile -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- Sidebar -->
     <aside class="sidebar">
@@ -44,8 +179,9 @@
 
         <header class="header">
             <h1><i class="fas fa-school"></i> Student Management System</h1>
-            <div class="header-user">
-                <span><i class="fas fa-user-circle"></i> Admin</span>
+<div class="header-user" id="headerUser">
+                <!-- User info will be populated by JavaScript after login -->
+                <span class="user-greeting"><i class="fas fa-user-circle"></i> Welcome!</span>
             </div>
         </header>
 

@@ -1,62 +1,482 @@
-/* ===== CSS Variables ===== */
+/* ===== CSS VARIABLES - Theme Configuration ===== */
+/* These variables control the overall look and feel of the application.
+   Change these values to customize colors, shadows, and spacing across the entire app. */
+
 :root {
+    /* Sidebar gradient colors - creates the dark premium look */
     --sidebar-bg: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-    --sidebar-hover: rgba(255, 255, 255, 0.1);
-    --sidebar-active: rgba(99, 102, 241, 0.3);
+    --sidebar-hover: rgba(255, 255, 255, 0.1);      /* Background color when hovering sidebar items */
+    --sidebar-active: rgba(99, 102, 241, 0.3);       /* Background color for active/selected item */
+    
+    /* Primary brand color - main accent used throughout */
     --primary-color: #6366f1;
-    --primary-hover: #4f46e5;
-    --primary-light: rgba(99, 102, 241, 0.1);
+    --primary-hover: #4f46e5;                        /* Color when hovering primary buttons */
+    --primary-light: rgba(99, 102, 241, 0.1);        /* Light version for backgrounds */
+    
+    /* Danger/Delete color scheme */
     --danger-color: #ef4444;
     --danger-hover: #dc2626;
     --danger-light: rgba(239, 68, 68, 0.1);
+    
+    /* Success color scheme */
     --success-color: #22c55e;
     --success-light: rgba(34, 197, 94, 0.1);
+    
+    /* Warning color scheme */
     --warning-color: #f59e0b;
+    
+    /* Neutral colors */
     --secondary-color: #64748b;
-    --bg-color: #f8fafc;
-    --card-bg: #ffffff;
-    --text-primary: #1e293b;
-    --text-secondary: #64748b;
-    --text-light: #94a3b8;
-    --border-color: #e2e8f0;
-    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
-    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);
-    --transition: all 0.3s ease;
+    --bg-color: #f8fafc;                             /* Main page background */
+    --card-bg: #ffffff;                              /* Card/container background */
+    --text-primary: #1e293b;                         /* Main text color */
+    --text-secondary: #64748b;                       /* Secondary/subtitle text */
+    --text-light: #94a3b8;                           /* Light/placeholder text */
+    --border-color: #e2e8f0;                         /* Border lines color */
+    
+    /* Shadow presets - for depth and elevation effects */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);       /* Subtle shadow for small elements */
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);       /* Medium shadow for cards */
+    --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.15);   /* Strong shadow for modals/dropdowns */
+    
+    /* Animation timing */
+    --transition: all 0.3s ease;                     /* Default transition for hover effects */
+    
+    /* Dynamic sizing using clamp() - automatically adjusts based on viewport */
+    /* Syntax: clamp(minimum, preferred, maximum) */
+    --font-size-base: clamp(14px, 1vw, 16px);       /* Base font size that scales with screen */
+    --spacing-xs: clamp(8px, 1vw, 12px);             /* Extra small spacing */
+    --spacing-sm: clamp(12px, 1.5vw, 16px);          /* Small spacing */
+    --spacing-md: clamp(16px, 2vw, 24px);            /* Medium spacing */
+    --spacing-lg: clamp(24px, 3vw, 40px);            /* Large spacing */
+    --spacing-xl: clamp(32px, 4vw, 60px);            /* Extra large spacing */
+    
+    /* Layout dimensions */
+    --sidebar-width: 280px;                          /* Desktop sidebar width */
+    --sidebar-width-collapsed: 80px;                 /* Tablet sidebar width */
+    --header-height: clamp(60px, 8vh, 80px);         /* Header height that scales */
+    
+    /* Breakpoint variables for JavaScript detection */
+    --breakpoint-mobile: 480px;
+    --breakpoint-tablet: 768px;
+    --breakpoint-desktop: 1024px;
+    --breakpoint-wide: 1440px;
 }
 
-/* ===== Reset & Base ===== */
+/* ===== RESET & BASE STYLES ===== */
+/* Reset removes default browser margins/padding for consistent styling */
+/* The universal selector (*) targets all elements */
+
 * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+    margin: 0;          /* Remove default outer margin from all elements */
+    padding: 0;         /* Remove default inner padding from all elements */
+    box-sizing: border-box; /* Include padding/border in element's total width/height */
 }
 
+/* Prevent iOS from zooming in on form inputs when focused */
+/* This is important for mobile UX - keeps the viewport stable */
+@media (max-width: 768px) {
+    input,
+    select,
+    textarea {
+        font-size: 16px;   /* 16px minimum prevents iOS auto-zoom on focus */
+    }
+}
+
+/* Base body styles - applies to entire page */
 body {
-    font-family: 'Inter', 'Segoe UI', sans-serif;
-    background: var(--bg-color);
-    color: var(--text-primary);
-    line-height: 1.6;
+    font-family: 'Inter', 'Segoe UI', sans-serif;   /* Font stack - uses Inter first, falls back to system fonts */
+    background: var(--bg-color);                    /* Page background color from CSS variable */
+    color: var(--text-primary);                     /* Default text color */
+    line-height: 1.6;                               /* Space between lines of text for readability */
 }
 
-/* ===== App Layout ===== */
+/* ===== APP LAYOUT ===== */
+/* Main container that holds sidebar and content side by side */
+/* Uses Flexbox for horizontal layout */
+
 .app {
-    display: flex;
-    min-height: 100vh;
+    display: flex;                                  /* Enables flexbox layout */
+    min-height: 100vh;                              /* Minimum height = 100% of viewport height */
 }
 
-/* ===== Sidebar - Premium Dark Theme ===== */
-.sidebar {
-    width: 280px;
-    background: var(--sidebar-bg);
+/* ============================================
+   LOGIN/REGISTRATION MODAL STYLES
+   Full-screen overlay for authentication
+   ============================================ */
+
+/* Hide main app until logged in */
+.app.hidden {
+    display: none;
+}
+
+/* Login modal overlay - covers entire screen */
+.login-modal {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+/* Hide login modal when logged in */
+.login-modal.hidden {
+    display: none;
+}
+
+/* Main login container - white card in center */
+.login-container {
+    background: var(--card-bg);
+    border-radius: 24px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    width: 100%;
+    max-width: 450px;
+    padding: 40px;
+    position: relative;
+    animation: slideUp 0.5s ease;
+}
+
+/* Login form header section */
+.login-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.login-header i {
+    font-size: 48px;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+    display: block;
+}
+
+.login-header h2 {
+    font-size: 24px;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.login-header p {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+/* Form groups in login form */
+.login-form .form-group,
+.register-form .form-group {
+    margin-bottom: 20px;
+}
+
+.login-form label,
+.register-form label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.login-form label i,
+.register-form label i {
+    color: var(--primary-color);
+    width: 16px;
+}
+
+/* Input fields styling */
+.login-form input,
+.register-form input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 15px;
+    transition: var(--transition);
+    background: #f8fafc;
+}
+
+.login-form input:focus,
+.register-form input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    background: white;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+/* Password hint text */
+.password-hint {
+    display: block;
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 6px;
+}
+
+/* Login error message */
+.login-error {
+    background: var(--danger-light);
+    color: var(--danger-color);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    display: none;  /* Hidden by default */
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.login-error.show {
+    display: flex;
+}
+
+.login-error i {
+    font-size: 18px;
+}
+
+/* Login button */
+.btn-login {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--primary-color), var(--primary-hover));
     color: white;
-    padding: 30px 0;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(99, 102, 241, 0.5);
+}
+
+/* Login footer with switch between login/register */
+.login-footer {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.login-footer a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.login-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Password requirements popup */
+.password-requirements {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 24px;
     display: flex;
     flex-direction: column;
-    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);
-    position: fixed;
-    height: 100vh;
-    z-index: 100;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    text-align: center;
+}
+
+.password-requirements.hidden {
+    display: none;
+}
+
+.requirements-header {
+    margin-bottom: 20px;
+}
+
+.requirements-header i {
+    font-size: 40px;
+    color: var(--primary-color);
+    margin-bottom: 10px;
+    display: block;
+}
+
+.requirements-header h3 {
+    color: var(--text-primary);
+    font-size: 18px;
+}
+
+.requirements-list {
+    list-style: none;
+    text-align: left;
+    margin-bottom: 25px;
+}
+
+.requirements-list li {
+    padding: 8px 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.requirements-list li i {
+    font-size: 10px;
+    color: var(--text-light);
+    transition: var(--transition);
+}
+
+.requirements-list li.valid i {
+    color: var(--success-color);
+    font-size: 14px;
+}
+
+.requirements-list li.valid i::before {
+    content: "\f00c";  /* Checkmark icon */
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+}
+
+.btn-understood {
+    padding: 12px 30px;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: var(--transition);
+}
+
+.btn-understood:hover {
+    background: var(--primary-hover);
+}
+
+/* User info in header after login */
+.header-user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.user-email {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* Responsive login styles */
+@media (max-width: 480px) {
+    .login-container {
+        padding: 30px 20px;
+    }
+    
+    .login-header i {
+        font-size: 40px;
+    }
+    
+    .login-header h2 {
+        font-size: 20px;
+    }
+}
+
+/* ===== HAMBURGER MENU BUTTON ===== */
+/* This button appears only on mobile devices to toggle the sidebar */
+/* Hidden by default, shown via media queries on smaller screens */
+
+.hamburger-btn {
+    display: none;                                    /* Hidden on desktop by default */
+    position: fixed;                                 /* Fixed position stays in place when scrolling */
+    top: 15px;                                       /* Distance from top of screen */
+    left: 15px;                                      /* Distance from left of screen */
+    z-index: 1001;                                   /* Above sidebar (100) */
+    background: var(--primary-color);               /* Primary brand color */
+    border: none;                                    /* No border */
+    border-radius: 10px;                            /* Rounded corners */
+    padding: 12px 16px;                             /* Internal spacing */
+    cursor: pointer;                                /* Shows pointer on hover */
+    box-shadow: var(--shadow-md);                  /* Drop shadow */
+    transition: var(--transition);                  /* Smooth hover transition */
+    flex-direction: column;                         /* Stack bars vertically */
+    gap: 5px;                                       /* Space between bars */
+}
+
+.hamburger-btn:hover {
+    background: var(--primary-hover);              /* Darker on hover */
+    transform: scale(1.05);                         /* Slight grow effect */
+}
+
+/* The three horizontal lines of the hamburger icon */
+.hamburger-btn span {
+    display: block;                                 /* Each span is a horizontal line */
+    width: 24px;                                    /* Width of each line */
+    height: 3px;                                    /* Thickness of each line */
+    background: white;                             /* White color */
+    border-radius: 2px;                            /* Slightly rounded ends */
+    transition: var(--transition);                  /* Smooth animation */
+}
+
+/* Animation when menu is open - transforms X into close icon */
+.hamburger-btn.active span:nth-child(1) {
+    transform: rotate(45deg) translate(5px, 6px);   /* Top bar rotates and moves */
+}
+
+.hamburger-btn.active span:nth-child(2) {
+    opacity: 0;                                     /* Middle bar disappears */
+}
+
+.hamburger-btn.active span:nth-child(3) {
+    transform: rotate(-45deg) translate(5px, -6px); /* Bottom bar rotates opposite */
+}
+
+/* ===== SIDEBAR - Premium Dark Theme ===== */
+/* Fixed sidebar on the left side of the screen */
+
+.sidebar {
+    width: var(--sidebar-width);                   /* Uses CSS variable (280px on desktop) */
+    background: var(--sidebar-bg);                 /* Gradient background */
+    color: white;                                  /* Text color */
+    padding: 30px 0;                               /* Vertical padding only */
+    display: flex;                                 /* Flexbox layout */
+    flex-direction: column;                        /* Stack children vertically */
+    box-shadow: 4px 0 20px rgba(0, 0, 0, 0.15);    /* Right-side shadow for depth */
+    position: fixed;                              /* Fixed position relative to viewport */
+    height: 100vh;                                /* Full viewport height */
+    z-index: 100;                                 /* Stacks above content */
 }
 
 .logo {
@@ -1119,7 +1539,51 @@ tbody tr:last-child td {
     color: var(--success-color) !important;
 }
 
-/* ===== Toast Notifications ===== */
+/* ===== TOUCH-FRIENDLY ENHANCEMENTS ===== */
+/* These styles improve usability on touch devices */
+
+* {
+    /* Improve touch response on mobile */
+    -webkit-tap-highlight-color: transparent;
+    /* Smooth scrolling for the whole page */
+    scroll-behavior: smooth;
+}
+
+/* Make buttons more touch-friendly on mobile */
+@media (hover: none) and (pointer: coarse) {
+    /* Larger touch targets for touch devices */
+    .btn-primary,
+    .btn-secondary,
+    .btn-danger,
+    .btn-search,
+    .btn-refresh,
+    .nav-btn {
+        min-height: 44px;                        /* Apple recommends 44px minimum */
+        min-width: 44px;
+    }
+    
+    /* Remove hover effects that don't work on touch */
+    .nav-btn:hover {
+        transform: none;                         /* Disable translateX on touch */
+    }
+    
+    /* Add active state for touch feedback */
+    .btn-primary:active,
+    .btn-secondary:active,
+    .btn-danger:active {
+        transform: scale(0.98);                   /* Slight press effect */
+    }
+}
+
+/* Enable momentum scrolling on iOS */
+.table-wrapper,
+.sidebar nav {
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ===== TOAST NOTIFICATIONS ===== */
+/* Toast notifications appear in top-right corner */
+
 .toast-container {
     position: fixed;
     top: 20px;
@@ -1184,115 +1648,378 @@ tbody tr:last-child td {
     color: var(--warning-color);
 }
 
-/* ===== Responsive Design ===== */
+/* ===== RESPONSIVE DESIGN - Media Queries ===== */
+/* Media queries apply styles only when certain conditions are met */
+/* This section handles tablet (1024px), mobile (768px), and small mobile (480px) devices */
+
+/* ============================================
+   TABLET STYLES (max-width: 1024px)
+   Applied when screen width is 1024px or less
+   ============================================ */
 @media (max-width: 1024px) {
+    /* Collapse sidebar to icon-only mode */
     .sidebar {
-        width: 80px;
-        padding: 20px 10px;
+        width: var(--sidebar-width-collapsed);     /* 80px - narrower sidebar */
+        padding: 20px 10px;                        /* Reduced padding */
     }
     
+    /* Logo becomes smaller - hide text, keep icon */
     .logo {
-        font-size: 20px;
-        margin-bottom: 30px;
+        font-size: 20px;                          /* Smaller font */
+        margin-bottom: 30px;                      /* Reduced margin */
     }
     
+    /* Hide text labels in sidebar on tablet */
     .logo span, .nav-btn span {
         display: none;
     }
     
+    /* Center navigation buttons */
     .nav-btn {
-        padding: 14px;
-        justify-content: center;
+        padding: 14px;                             /* Square padding for icon */
+        justify-content: center;                    /* Center icon horizontally */
     }
     
+    /* Remove margin from icons */
     .nav-btn i {
         margin: 0;
-        font-size: 20px;
+        font-size: 20px;                          /* Larger touch target */
     }
     
+    /* Reduce content margin to match collapsed sidebar */
     .content {
-        margin-left: 80px;
+        margin-left: var(--sidebar-width-collapsed); /* 80px */
     }
     
+    /* Reduce view padding */
     .view {
         padding: 25px;
     }
 }
 
+/* ============================================
+   MOBILE STYLES (max-width: 768px)
+   Applied when screen width is 768px or less
+   This is the main responsive breakpoint for phones
+   ============================================ */
 @media (max-width: 768px) {
+    /* Show hamburger menu button on mobile */
+    .hamburger-btn {
+        display: flex;                            /* Make button visible */
+    }
+    
+    /* Sidebar transforms into slide-out overlay menu */
     .sidebar {
-        width: 100%;
-        height: auto;
-        position: relative;
-        padding: 15px;
+        position: fixed;                          /* Fixed position for overlay */
+        left: -100%;                              /* Hide off-screen to the left */
+        width: 280px;                             /* Full width when opened */
+        height: 100vh;                            /* Full viewport height */
+        padding: 80px 20px 20px;                  /* Extra top padding for close button space */
+        transition: left 0.3s ease;               /* Smooth slide animation */
+        z-index: 100;                             /* Above content, below hamburger */
     }
     
+    /* Class added by JavaScript to show sidebar */
+    .sidebar.active {
+        left: 0;                                 /* Slide in from left */
+    }
+    
+    /* Overlay behind sidebar when open - blocks clicking on content */
+    .sidebar-overlay {
+        position: fixed;
+        inset: 0;                                /* Covers entire screen */
+        background: rgba(0, 0, 0, 0.5);         /* Semi-transparent black */
+        z-index: 99;                             /* Below sidebar */
+        opacity: 0;
+        visibility: hidden;
+        transition: var(--transition);
+    }
+    
+    .sidebar-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+    
+    /* Navigation becomes horizontal scrollable on mobile */
     .sidebar nav {
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
+        flex-direction: row;                      /* Horizontal layout */
+        flex-wrap: nowrap;                        /* Don't wrap - allow scroll */
+        overflow-x: auto;                         /* Horizontal scroll if needed */
+        justify-content: flex-start;               /* Start from left */
+        padding: 0 10px;
+        gap: 10px;
     }
     
+    /* Navigation buttons become scrollable items */
     .nav-btn {
-        padding: 12px 16px;
+        padding: 12px 16px;                       /* Comfortable touch size */
         font-size: 13px;
+        white-space: nowrap;                      /* Prevent text wrapping */
+        flex-shrink: 0;                          /* Don't shrink - maintain size */
     }
     
+    /* Show text on mobile nav buttons */
+    .nav-btn span {
+        display: inline;                          /* Show text on mobile */
+    }
+    
+    /* Remove left margin from content */
     .content {
         margin-left: 0;
     }
     
+    /* Adjust header for mobile */
     .header {
         padding: 20px;
+        padding-left: 60px;                      /* Space for hamburger button */
     }
     
+    /* Smaller header text */
     .header h1 {
         font-size: 18px;
     }
     
+    /* Smaller header user info */
+    .header-user {
+        font-size: 12px;
+    }
+    
+    /* Reduce view padding */
     .view {
         padding: 20px;
     }
     
+    /* Stack view header elements vertically */
     .view-header {
         flex-direction: column;
         gap: 15px;
         align-items: flex-start;
     }
     
+    /* Make stats cards stack vertically (1 column) */
     .stats-cards {
         grid-template-columns: 1fr;
     }
     
+    /* Make table horizontally scrollable */
     .table-wrapper {
-        overflow-x: auto;
+        overflow-x: auto;                        /* Horizontal scroll for table */
+        -webkit-overflow-scrolling: touch;       /* Smooth scroll on iOS */
     }
     
+    /* Reduce table cell padding */
     th, td {
         padding: 12px 15px;
-        font-size: 13px;
+        font-size: 13px;                         /* Smaller text */
     }
     
+    /* Reduce form container padding */
     .form-container {
         padding: 25px;
     }
     
+    /* Stack form rows vertically */
     .form-row {
-        grid-template-columns: 1fr;
+        grid-template-columns: 1fr;              /* Single column */
     }
     
+    /* Stack form action buttons vertically */
     .form-actions {
         flex-direction: column;
     }
     
+    /* Make modal responsive width */
     .modal-content {
-        width: 90%;
+        width: 90%;                              /* 90% of screen width */
         margin: 20px;
     }
     
+    /* Stack search result items vertically */
     .search-result-item {
         flex-direction: column;
         gap: 15px;
         align-items: flex-start;
+    }
+    
+    /* Reduce welcome animation size */
+    .welcome-animation {
+        padding: 40px 20px;
+        min-height: 400px;
+    }
+    
+    /* Smaller welcome title */
+    .welcome-text {
+        font-size: 20px;
+    }
+    
+    .system-name {
+        font-size: 32px;
+    }
+    
+    /* Stack feature boxes */
+    .welcome-features {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    /* Smaller feature boxes */
+    .feature-box {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    /* Toast notifications full width on mobile */
+    .toast {
+        min-width: auto;
+        width: calc(100% - 40px);
+    }
+}
+
+/* ============================================
+   SMALL MOBILE STYLES (max-width: 480px)
+   Applied when screen width is 480px or less
+   For very small phones
+   ============================================ */
+@media (max-width: 480px) {
+    /* Further reduce padding */
+    .view {
+        padding: 15px;
+    }
+    
+    /* Smaller view header */
+    .view-header h2 {
+        font-size: 22px;
+    }
+    
+    /* Stack header content */
+    .header {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+    }
+    
+    /* Smaller stat card */
+    .stat-card {
+        padding: 16px;
+    }
+    
+    .stat-number {
+        font-size: 24px;
+    }
+    
+    /* Smaller form container */
+    .form-container {
+        padding: 16px;
+    }
+    
+    /* Smaller buttons - more touch-friendly */
+    .btn-primary, .btn-secondary, .btn-danger {
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+    
+    /* Smaller table */
+    th, td {
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+    
+    /* Stack modal actions */
+    .modal-actions {
+        flex-direction: column;
+    }
+    
+    .modal-actions button {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    /* Smaller welcome */
+    .system-name {
+        font-size: 26px;
+    }
+    
+    /* Hide some table columns on very small screens */
+    .table-wrapper table th:nth-child(3),
+    .table-wrapper table td:nth-child(3) {
+        display: none;                            /* Hide email column */
+    }
+}
+
+/* ============================================
+   LARGE DESKTOP STYLES (min-width: 1440px)
+   Applied when screen width is 1440px or more
+   For large/wide monitors
+   ============================================ */
+@media (min-width: 1440px) {
+    /* Increase sidebar width on large screens */
+    .sidebar {
+        width: 320px;
+    }
+    
+    /* Adjust content margin */
+    .content {
+        margin-left: 320px;
+    }
+    
+    /* Larger font sizes */
+    body {
+        font-size: var(--font-size-base);
+    }
+    
+    /* Bigger view padding */
+    .view {
+        padding: 50px 60px;
+    }
+    
+    /* Larger stat cards */
+    .stat-card {
+        padding: 30px;
+    }
+    
+    /* Larger form */
+    .form-container {
+        max-width: 900px;
+    }
+}
+
+/* ============================================
+   ORIENTATION: Landscape on mobile
+   Applied when phone is in landscape mode
+   ============================================ */
+@media (max-width: 768px) and (orientation: landscape) {
+    /* Adjust header for landscape */
+    .header {
+        padding: 10px 20px;
+        padding-left: 60px;
+    }
+    
+    /* Smaller view padding */
+    .view {
+        padding: 15px;
+    }
+    
+    /* Smaller welcome section */
+    .welcome-animation {
+        min-height: 300px;
+        padding: 30px 20px;
+    }
+    
+    /* Smaller welcome text */
+    .system-name {
+        font-size: 28px;
+    }
+}
+
+/* ============================================
+   HIGH DPI / RETINA DISPLAY STYLES
+   For devices with pixel ratio > 1 (sharp screens)
+   ============================================ */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    /* Ensure crisp borders on retina */
+    .form-group input,
+    .btn-primary,
+    .btn-secondary {
+        -webkit-font-smoothing: antialiased;
     }
 }

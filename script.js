@@ -1,3 +1,395 @@
+// ============================================
+// LOGIN/REGISTRATION SYSTEM
+// Handles user authentication using localStorage
+// ============================================
+
+/* 
+   USER STORAGE CONFIGURATION
+   Stores all registered users in localStorage
+   Format: {
+       users: [
+           { name, email, password, createdAt }
+       ],
+       currentUser: { name, email }
+   }
+*/
+const USER_STORAGE_KEY = "sms_users";      // Key for storing all users
+const CURRENT_USER_KEY = "sms_current_user"; // Key for storing logged-in user
+const LOGIN_REQUIRED_KEY = "sms_login_required"; // Flag to show login modal
+
+/* ============================================
+   USER AUTHENTICATION FUNCTIONS
+   ============================================ */
+
+// Check if user is already logged in on page load
+function checkLoginStatus() {
+    const currentUser = localStorage.getItem(CURRENT_USER_KEY);
+    
+    if (currentUser) {
+        // User is logged in - hide login modal, show app
+        const user = JSON.parse(currentUser);
+        showAppWithUser(user);
+    } else {
+        // No user logged in - show login modal
+        showLoginModal();
+    }
+}
+
+// Show login modal and hide app
+function showLoginModal() {
+    document.getElementById("loginModal").classList.remove("hidden");
+    document.querySelector(".app").classList.add("hidden");
+    document.getElementById("hamburgerBtn")?.classList.add("hidden");
+}
+
+// Show app with logged-in user info
+function showAppWithUser(user) {
+    document.getElementById("loginModal").classList.add("hidden");
+    document.querySelector(".app").classList.remove("hidden");
+    document.getElementById("hamburgerBtn")?.classList.remove("hidden");
+    
+    // Update header with user info
+    updateHeaderUser(user);
+}
+
+// Update header to show logged-in user
+function updateHeaderUser(user) {
+    const headerUser = document.querySelector(".header-user");
+    if (headerUser) {
+        const initial = user.name.charAt(0).toUpperCase();
+        headerUser.innerHTML = `
+            <div class="header-user-info">
+                <div class="user-avatar">${initial}</div>
+                <div class="user-details">
+                    <span class="user-name">${escapeHtml(user.name)}</span>
+                    <span class="user-email">${escapeHtml(user.email)}</span>
+                </div>
+            </div>
+        `;
+    }
+}
+
+/* ============================================
+   LOGIN FUNCTIONS
+   ============================================ */
+
+// Handle login button click
+function handleLogin() {
+    const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+    const password = document.getElementById("loginPassword").value;
+    const errorElement = document.getElementById("loginError");
+    const errorText = document.getElementById("loginErrorText");
+    
+    // Validate inputs
+    if (!email || !password) {
+        showLoginError("Please enter both email and password");
+        return;
+    }
+    
+    // Get all registered users
+    const users = getUsers();
+    
+    // Find user with matching email and password
+    const user = users.find(u => u.email === email && u.password === password);
+    
+    if (user) {
+        // Login successful - save current user
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify({
+            name: user.name,
+            email: user.email
+        }));
+        
+        // Show success and hide login modal
+        showToast("Welcome back, " + user.name + "!", "success");
+        showAppWithUser(user);
+        
+        // Clear form
+        document.getElementById("loginEmail").value = "";
+        document.getElementById("loginPassword").value = "";
+    } else {
+        // Check if email exists (different password)
+        const emailExists = users.some(u => u.email === email);
+        
+        if (emailExists) {
+            showLoginError("Incorrect password. Please try again.");
+        } else {
+            showLoginError("Account not found. Please create an account.");
+        }
+    }
+}
+
+// Show login error message
+function showLoginError(message) {
+    const errorElement = document.getElementById("loginError");
+    const errorText = document.getElementById("loginErrorText");
+    
+    errorText.textContent = message;
+    errorElement.classList.add("show");
+    
+    // Shake animation
+    const loginForm = document.getElementById("loginForm");
+    loginForm.style.animation = "shake 0.5s ease";
+    setTimeout(() => {
+        loginForm.style.animation = "";
+    }, 500);
+}
+
+/* ============================================
+   REGISTRATION FUNCTIONS
+   ============================================ */
+
+// Switch to registration form
+function showRegisterForm() {
+    document.getElementById("loginForm").classList.add("hidden");
+    document.getElementById("registerForm").classList.remove("hidden");
+    
+    // Show password requirements
+    document.getElementById("passwordRequirements").classList.remove("hidden");
+}
+
+// Switch back to login form
+function showLoginForm() {
+    document.getElementById("registerForm").classList.add("hidden");
+    document.getElementById("loginForm").classList.remove("hidden");
+    document.getElementById("passwordRequirements").classList.add("hidden");
+    
+    // Clear any errors
+    hideRegisterError();
+}
+
+// Close password requirements popup
+function closePasswordRequirements() {
+    document.getElementById("passwordRequirements").classList.add("hidden");
+}
+
+// Handle registration button click
+function handleRegister() {
+    const name = document.getElementById("registerName").value.trim();
+    const email = document.getElementById("registerEmail").value.trim().toLowerCase();
+    const password = document.getElementById("registerPassword").value;
+    const confirmPassword = document.getElementById("registerConfirmPassword").value;
+    
+    // Validate name
+    if (!name) {
+        showRegisterError("Please enter your full name");
+        return;
+    }
+    
+    // Validate email
+    if (!email || !isValidEmail(email)) {
+        showRegisterError("Please enter a valid email address");
+        return;
+    }
+    
+    // Check if email already exists
+    const users = getUsers();
+    if (users.some(u => u.email === email)) {
+        showRegisterError("An account with this email already exists. Please login.");
+        return;
+    }
+    
+    // Validate password
+    const passwordValidation = validatePassword(password, confirmPassword);
+    if (!passwordValidation.isValid) {
+        showRegisterError(passwordValidation.message);
+        
+        // Show which requirements are not met
+        updatePasswordRequirements(password, confirmPassword);
+        return;
+    }
+    
+    // Create new user
+    const newUser = {
+        name: name,
+        email: email,
+        password: password,
+        createdAt: new Date().toISOString()
+    };
+    
+    // Add to users array
+    users.push(newUser);
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(users));
+    
+    // Auto-login the new user
+    localStorage.setItem(CURRENT_USER_KEY, JSON.stringify({
+        name: name,
+        email: email
+    }));
+    
+    // Show success
+    showToast("Account created successfully! Welcome, " + name + "!", "success");
+    showAppWithUser(newUser);
+    
+    // Clear form
+    clearRegisterForm();
+}
+
+// Validate password requirements
+function validatePassword(password, confirmPassword) {
+    // Check minimum length
+    if (password.length < 6) {
+        return { isValid: false, message: "Password must be at least 6 characters long" };
+    }
+    
+    // Check if password contains at least one letter OR one number
+    const hasLetter = /[a-zA-Z]/.test(password);
+    const hasNumber = /[0-9]/.test(password);
+    
+    if (!hasLetter && !hasNumber) {
+        return { isValid: false, message: "Password must contain at least one letter or number" };
+    }
+    
+    // Check if passwords match
+    if (password !== confirmPassword) {
+        return { isValid: false, message: "Passwords do not match" };
+    }
+    
+    return { isValid: true, message: "" };
+}
+
+// Validate email format
+function isValidEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+// Show register error
+function showRegisterError(message) {
+    const errorElement = document.getElementById("registerError");
+    const errorText = document.getElementById("registerErrorText");
+    
+    errorText.textContent = message;
+    errorElement.classList.add("show");
+}
+
+// Hide register error
+function hideRegisterError() {
+    document.getElementById("registerError").classList.remove("show");
+}
+
+// Clear register form
+function clearRegisterForm() {
+    document.getElementById("registerName").value = "";
+    document.getElementById("registerEmail").value = "";
+    document.getElementById("registerPassword").value = "";
+    document.getElementById("registerConfirmPassword").value = "";
+    hideRegisterError();
+    
+    // Reset password requirements display
+    document.querySelectorAll(".requirements-list li").forEach(li => {
+        li.classList.remove("valid");
+    });
+}
+
+// Update password requirements display (show checkmarks)
+function updatePasswordRequirements(password, confirmPassword) {
+    // Check length
+    const lengthReq = document.getElementById("req-length");
+    if (password.length >= 6) {
+        lengthReq.classList.add("valid");
+    } else {
+        lengthReq.classList.remove("valid");
+    }
+    
+    // Check contains letter
+    const charsReq = document.getElementById("req-chars");
+    if (/[a-zA-Z]/.test(password)) {
+        charsReq.classList.add("valid");
+    } else {
+        charsReq.classList.remove("valid");
+    }
+    
+    // Check contains number
+    const numbersReq = document.getElementById("req-numbers");
+    if (/[0-9]/.test(password)) {
+        numbersReq.classList.add("valid");
+    } else {
+        numbersReq.classList.remove("valid");
+    }
+    
+    // Check match
+    const matchReq = document.getElementById("req-match");
+    if (password === confirmPassword && password.length > 0) {
+        matchReq.classList.add("valid");
+    } else {
+        matchReq.classList.remove("valid");
+    }
+}
+
+/* ============================================
+   HELPER FUNCTIONS
+   ============================================ */
+
+// Get all registered users
+function getUsers() {
+    const users = localStorage.getItem(USER_STORAGE_KEY);
+    return users ? JSON.parse(users) : [];
+}
+
+// Get current logged-in user
+function getCurrentUser() {
+    const user = localStorage.getItem(CURRENT_USER_KEY);
+    return user ? JSON.parse(user) : null;
+}
+
+// Logout function
+function handleLogout() {
+    // Remove current user from session
+    localStorage.removeItem(CURRENT_USER_KEY);
+    
+    // Close logout modal if open
+    closeLogoutModal();
+    
+    // Show login modal again
+    showLoginModal();
+    showToast("Logged out successfully!", "success");
+    
+    // Go to home
+    setTimeout(() => {
+        document.querySelector('[data-view="home"]').click();
+    }, 1000);
+}
+
+// Add shake animation CSS
+const style = document.createElement("style");
+style.textContent = `
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20%, 60% { transform: translateX(-10px); }
+        40%, 80% { transform: translateX(10px); }
+    }
+`;
+document.head.appendChild(style);
+
+// Initialize login check on page load
+document.addEventListener("DOMContentLoaded", () => {
+    checkLoginStatus();        // Check if user is logged in
+    setupNavigation();
+    setupEventListeners();
+    setupMobileMenu();
+    loadStudents();
+    
+    // Add real-time password validation listeners
+    const registerPassword = document.getElementById("registerPassword");
+    const registerConfirmPassword = document.getElementById("registerConfirmPassword");
+    
+    if (registerPassword) {
+        registerPassword.addEventListener("input", function() {
+            const password = this.value;
+            const confirmPassword = registerConfirmPassword?.value || "";
+            updatePasswordRequirements(password, confirmPassword);
+        });
+    }
+    
+    if (registerConfirmPassword) {
+        registerConfirmPassword.addEventListener("input", function() {
+            const password = registerPassword?.value || "";
+            const confirmPassword = this.value;
+            updatePasswordRequirements(password, confirmPassword);
+        });
+    }
+});
+
 // ===== LOCALSTORAGE CONFIGURATION =====
 const STORAGE_KEY = "sms_students";
 const DB = {
@@ -37,11 +429,67 @@ const DB = {
 let deleteId = null;
 let updateData = null;
 
-document.addEventListener("DOMContentLoaded", () => {
-    setupNavigation();
-    setupEventListeners();
-    loadStudents();
-});
+/* ============================================
+   MOBILE MENU FUNCTIONALITY
+   Handles hamburger button to toggle sidebar
+   on mobile/tablet devices
+   ============================================ */
+function setupMobileMenu() {
+    const hamburgerBtn = document.getElementById("hamburgerBtn");    // Hamburger button element
+    const sidebar = document.querySelector(".sidebar");             // Sidebar element
+    const sidebarOverlay = document.getElementById("sidebarOverlay"); // Overlay element
+    
+    // Check if elements exist (for safety)
+    if (!hamburgerBtn || !sidebar) return;
+    
+    // Add click event to hamburger button
+    hamburgerBtn.addEventListener("click", () => {
+        // Toggle active class on button for animation
+        hamburgerBtn.classList.toggle("active");
+        
+        // Toggle active class on sidebar to show/hide
+        sidebar.classList.toggle("active");
+        
+        // Toggle overlay visibility if it exists
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.toggle("active");
+        }
+    });
+    
+    // Close sidebar when clicking on overlay
+    if (sidebarOverlay) {
+        sidebarOverlay.addEventListener("click", () => {
+            hamburgerBtn.classList.remove("active");
+            sidebar.classList.remove("active");
+            sidebarOverlay.classList.remove("active");
+        });
+    }
+    
+    // Close sidebar when clicking on a nav button (mobile)
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            // Only close on mobile (when sidebar is active)
+            if (window.innerWidth <= 768 && sidebar.classList.contains("active")) {
+                hamburgerBtn.classList.remove("active");
+                sidebar.classList.remove("active");
+                if (sidebarOverlay) {
+                    sidebarOverlay.classList.remove("active");
+                }
+            }
+        });
+    });
+    
+    // Close sidebar on window resize (when switching to desktop)
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 768) {
+            hamburgerBtn.classList.remove("active");
+            sidebar.classList.remove("active");
+            if (sidebarOverlay) {
+                sidebarOverlay.classList.remove("active");
+            }
+        }
+    });
+}
 
 /*  NAVIGATION  */
 function setupNavigation() {
@@ -461,16 +909,6 @@ function openLogoutModal() {
 
 function closeLogoutModal() {
     document.getElementById("logoutModal").classList.add("hidden");
-}
-
-function handleLogout() {
-    closeLogoutModal();
-    showToast("Logged out successfully!", "success");
-    
-    // Go to Home page
-    setTimeout(() => {
-        document.querySelector('[data-view="home"]').click();
-    }, 1000);
 }
 
 /*  GO TO DASHBOARD  */
